@@ -6,10 +6,20 @@ from stratum.core.strategies.asian_sweep import (
     AsianSweepStrategy,
     AsianTPMode,
 )
+from stratum.core.strategies.vol_breakout import (
+    BreakoutExitMode,
+    VolBreakoutConfig,
+    VolBreakoutSignal,
+    VolBreakoutStrategy,
+)
 
 __all__ = [
     "AsianSweepConfig",
     "AsianSweepSignal",
     "AsianSweepStrategy",
     "AsianTPMode",
+    "BreakoutExitMode",
+    "VolBreakoutConfig",
+    "VolBreakoutSignal",
+    "VolBreakoutStrategy",
 ]
