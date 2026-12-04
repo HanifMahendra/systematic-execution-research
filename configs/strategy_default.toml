@@ -1,0 +1,49 @@
+# Default Strategy & Safety Configuration
+
+[timeframes]
+major = "4H"
+context = "1H"
+minor = "15M"
+session_anchor_tz = "America/New_York"
+session_anchor_hour = 17
+
+[smc]
+swing_lookback = 1           # 1 candle left & right (3-candle fractal)
+entry_poi_mode = "auto"      # "minor" | "context_htf" | "auto"
+confirmation_mode = "both"   # "cisd" | "mss" | "both"
+require_fresh_poi = true
+min_fvg_size_ticks = 2
+min_fvg_size_atr = 0.15      # Filter micro-FVGs smaller than 0.15 * ATR(14)
+minor_poi_wait_bars = 2      # Max bars after CISD/MSS to wait for 3-candle Minor FVG
+price_epsilon = 1e-6
+
+[risk]
+risk_per_trade_pct = 1.0     # 0.5% - 1.0% equity per trade
+min_rr = 3.0                 # Hard filter: RR >= 1:3
+min_sl_atr_mult = 0.5        # Sanity floor: |entry - SL| >= 0.5 * ATR(14)
+min_sl_spread_mult = 3.0     # Sanity floor: |entry - SL| >= 3.0 * spread
+account_currency = "USD"
+partial_close_pct = 0.5      # Optional partial at opposing HTF FVG (0.0 = BE only)
+move_sl_to_be_on_opposing_fvg = true
+
+[news_filter]
+enabled = true
+cancel_pending_before_minutes = 30
+block_entry_before_minutes = 30
+block_entry_after_minutes = 30
+high_impact_only = true
+
+[guardrails]
+execution_mode = "DRY_RUN"   # "DRY_RUN" | "DEMO_ONLY" | "LIVE" (LIVE requires STRATUM_ALLOW_LIVE=true)
+max_daily_loss_pct = 2.0     # Daily Loss Kill-Switch
+max_concurrent_positions = 2
+max_positions_per_symbol = 1
+enforce_spread_filter = true
+magic_number = 20260701      # Bot order tag to isolate from manual positions
+
+[filter]
+mode = "none"                # "none" | "regime" | "meta_ml"
+min_efficiency_ratio = 0.30  # Locked from IS (2022-2024)
+min_atr_ratio = 0.85         # Locked from IS (2022-2024)
+max_range_pos = 1.0
+model_path = "models/btc_rf_is_2022_2024.joblib"

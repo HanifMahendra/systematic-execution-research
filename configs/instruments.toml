@@ -1,0 +1,112 @@
+# Multi-Asset Instrument Specifications
+# Note: tick_value represents USD value per 1 tick for 1.0 standard lot when quote_currency == "USD".
+# For non-USD quote pairs (e.g. USDJPY), risk sizing converts quote-currency PnL to account currency
+# using entry_price (for USD-base pairs like USDJPY: tick_value_usd = (contract_size * tick_size) / price).
+
+[instruments.USDJPY]
+symbol = "USDJPY"
+asset_class = "forex"
+base_currency = "USD"
+quote_currency = "JPY"
+digits = 3
+tick_size = 0.001
+tick_value = 0.0          # Computed dynamically from price when quote_currency != account_currency
+pip_size = 0.01
+contract_size = 100000.0
+min_lot = 0.01
+max_lot = 100.0
+lot_step = 0.01
+max_spread_points = 30.0  # 3.0 pips
+sl_buffer_mode = "spread"
+sl_buffer_multiplier = 1.5
+sl_buffer_fixed_points = 10.0
+
+[instruments.EURUSD]
+symbol = "EURUSD"
+asset_class = "forex"
+base_currency = "EUR"
+quote_currency = "USD"
+digits = 5
+tick_size = 0.00001
+tick_value = 1.0          # 100,000 * 0.00001 = $1.00 per point (10 points = 1 pip = $10/lot)
+pip_size = 0.0001
+contract_size = 100000.0
+min_lot = 0.01
+max_lot = 100.0
+lot_step = 0.01
+max_spread_points = 25.0  # 2.5 pips
+sl_buffer_mode = "spread"
+sl_buffer_multiplier = 1.5
+sl_buffer_fixed_points = 10.0
+
+[instruments.XAUUSD]
+symbol = "XAUUSD"
+asset_class = "metal"
+base_currency = "XAU"
+quote_currency = "USD"
+digits = 2
+tick_size = 0.01
+tick_value = 1.0          # 100 oz * $0.01 = $1.00 per tick per 1.0 lot
+pip_size = 0.10           # 1 pip = $0.10 move ($10/lot)
+contract_size = 100.0
+min_lot = 0.01
+max_lot = 50.0
+lot_step = 0.01
+max_spread_points = 50.0  # $0.50 spread
+sl_buffer_mode = "atr"
+sl_buffer_multiplier = 0.2
+sl_buffer_fixed_points = 20.0
+
+[instruments.BTCUSD]
+symbol = "BTCUSD"
+asset_class = "crypto"
+base_currency = "BTC"
+quote_currency = "USD"
+digits = 2
+tick_size = 0.01
+tick_value = 0.01         # 1 BTC contract * $0.01 = $0.01 per tick per 1.0 lot
+pip_size = 1.0            # 1 unit = $1.00 move ($1/lot)
+contract_size = 1.0
+min_lot = 0.01
+max_lot = 20.0
+lot_step = 0.01
+max_spread_points = 5000.0 # $50 spread ceiling
+sl_buffer_mode = "atr"
+sl_buffer_multiplier = 0.25
+sl_buffer_fixed_points = 1500.0
+
+[instruments.ETHUSD]
+symbol = "ETHUSD"
+asset_class = "crypto"
+base_currency = "ETH"
+quote_currency = "USD"
+digits = 2
+tick_size = 0.01
+tick_value = 0.01         # 1 ETH contract * $0.01 = $0.01 per tick per 1.0 lot
+pip_size = 1.0            # 1 unit = $1.00 move ($1/lot)
+contract_size = 1.0
+min_lot = 0.01
+max_lot = 500.0
+lot_step = 0.01
+max_spread_points = 500.0 # $5 spread ceiling
+sl_buffer_mode = "atr"
+sl_buffer_multiplier = 0.25
+sl_buffer_fixed_points = 100.0
+
+[instruments.SOLUSD]
+symbol = "SOLUSD"
+asset_class = "crypto"
+base_currency = "SOL"
+quote_currency = "USD"
+digits = 2
+tick_size = 0.01
+tick_value = 0.01         # 1 SOL contract * $0.01 = $0.01 per tick per 1.0 lot
+pip_size = 0.10           # 1 unit = $0.10 move ($0.10/lot)
+contract_size = 1.0
+min_lot = 0.1
+max_lot = 10000.0
+lot_step = 0.1
+max_spread_points = 50.0  # $0.50 spread ceiling
+sl_buffer_mode = "atr"
+sl_buffer_multiplier = 0.25
+sl_buffer_fixed_points = 20.0

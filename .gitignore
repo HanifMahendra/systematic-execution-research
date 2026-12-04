@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets, databases, & runtime artifacts
+.env
+.env.local
+data/
+artifacts/
+logs/
+*.db
+*.db-*
+*.sqlite3
+*.sqlite3-*
