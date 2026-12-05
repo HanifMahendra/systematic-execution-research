@@ -3,7 +3,8 @@
 **Event-Driven Multi-Timeframe Quantitative Research & Execution Engine** (`stratum` package) built in Python.  
 One deterministic bar-by-bar core powers real-time scanning (**Level 1**), zero-lookahead historical backtesting (**Level 2**), and fail-closed broker execution (**Level 3**) across Crypto (`BTCUSD`, `ETHUSD`, `SOLUSD`), Metals (`XAUUSD`), and Forex (`USDJPY`, `EURUSD`).
 
-> **Empirical Research Policy:** No strategy is promoted to live real-money execution unless it clears a **500-seed Matched Random-Entry Monte Carlo Edge Gate (`>= 95th percentile`)** out-of-sample after realistic spread and slippage. Under this rule, **both research tracks below remain `NO-LIVE`** (`DRY_RUN` / `DEMO_ONLY` lock enforced by default).
+> **Empirical Research Policy:** No strategy is promoted beyond research unless it clears a **500-seed Matched Random-Entry Monte Carlo Edge Gate (`>= 95th percentile`)** out-of-sample after realistic spread, slippage, and overnight carry costs.  
+> **Current Status:** Track 1 & Track 2 remain `NO-LIVE`. **Track 3 (`FX+Gold fixed_2_5r`) is the first strategy to clear the Edge Gate (`98.2%` base, `98.6%` under 1.5x friction + overnight swap) and is cleared for Forward Demo / Paper Testing** (`DRY_RUN` / `DEMO_ONLY` lock remains active until forward demo confirms).
 
 ---
 
@@ -63,6 +64,34 @@ Evaluated **5.8 years (419,682 15M bars)** of London/NY Killzone (`07:00–16:00
 | **Combined OOS** *(FX+Gold)* | `fixed_2r` | — | **991tr \| 34.5% \| -0.128R \| -126.8R \| 0.81** | **58.6% (Not cleared)** |
 
 - **Track 2 Verdict:** `EURUSD fixed_2r` ranked above random entry (`MC 85.0%` IS / `93.2%` OOS), confirming a mild raw mean-reversion signal, **yet remained net negative (`-0.084R` / `-26.4R` OOS) after retail spread (`10` pts) + slippage (`5` pts)**. Intraday 15M mean-reversion on retail FX/Gold is too thin to overcome execution friction.
+
+---
+
+### Track 3 — `research/htf-volatility-breakout` (1H Compression Breakout + 4H EMA50)
+
+Evaluated **5+ years (~937k 15M bars resampled causally to 1H/4H)** across all 6 assets using a pure, zero-tuning volatility squeeze (`prev ATR_14 / SMA_50 < 0.90`) + Donchian(20) 1H breakout aligned with closed 4H `EMA(50)`, next-bar-open + spread entry:
+
+| Asset / Group | Exit Mode | IS (`21/22–24`: Tr / Exp / PF) | OOS (`25–26`: Tr / WR / Exp / TotR / PF / DD) | OOS MC500 | Edge Gate (`>= 95%`) |
+|---|---|---|---|---:|---|
+| **XAUUSD** *(25/10)* | **`fixed_2_5r`** | 283tr \| +0.004R \| 1.01 | 106tr \| 39.6% \| **+0.384R** \| **+40.7R** \| **1.63** \| **9.1R** | **98.0%** | **PASSED** |
+| **USDJPY** *(15/5)* | **`fixed_2_5r`** | 280tr \| +0.220R \| 1.33 | 135tr \| 32.6% \| +0.122R \| +16.5R \| 1.18 \| 16.2R | 88.0% | Consistent |
+| **EURUSD** *(10/5)* | `fixed_2_5r` | 296tr \| -0.002R \| 1.00 | 127tr \| 29.1% \| -0.002R \| -0.3R \| 1.00 \| 14.5R | 65.0% | Flat |
+| **FX+Gold OOS** *(Combined)* | **`fixed_2_5r`** | — | **368tr \| 33.4% \| +0.155R \| +56.9R \| 1.23** | **98.2%** | **PASSED (`TRUE`)** |
+| **BTCUSD** *(50/20)* | `atr_trailing` | 232tr \| +0.075R \| 1.13 | 159tr \| 44.0% \| +0.157R \| +24.9R \| 1.28 \| 9.9R | 79.2% | Not cleared |
+| **ETHUSD** *(10/5)* | `atr_trailing` | 252tr \| -0.021R \| 0.97 | 160tr \| 38.1% \| +0.154R \| +24.7R \| 1.25 \| 19.2R | 67.8% | Not cleared |
+| **SOLUSD** *(2/2)* | `atr_trailing` | 243tr \| +0.019R \| 1.03 | 162tr \| 43.2% \| +0.180R \| +29.2R \| 1.32 \| 13.9R | 88.8% | Not cleared |
+| **Crypto OOS** *(Combined)* | `atr_trailing` | — | **481tr \| 41.8% \| +0.164R \| +78.9R \| 1.28** | **90.0%** | Not cleared |
+
+#### Cost & Overnight Swap Stress Test (OOS `2025–2026`, Avg Hold ~1.1–1.2d FX+Gold / ~0.7d Crypto)
+
+| Portfolio Group (OOS) | Scenario | Trades | Expectancy | Total R | PF (R) | MC500 Percentile | Gate (`>= 95%`) |
+|---|---|---:|---:|---:|---:|---:|---|
+| **FX+Gold (`fixed_2_5r`)** | Base *(1.0x friction, 0 swap)* | 368 | +0.1545R | +56.9R | 1.23 | **98.4%** | **PASSED** |
+| **FX+Gold (`fixed_2_5r`)** | Stress 1 *(+0.02R/night swap)* | 368 | +0.1338R | +49.2R | 1.19 | **98.8%** | **PASSED** |
+| **FX+Gold (`fixed_2_5r`)** | **Stress 2 *(1.5x spread+slip + swap)*** | **368** | **+0.1092R** | **+40.2R** | **1.16** | **98.6%** | **PASSED** |
+| **Crypto (`atr_trailing`)** | Stress 2 *(1.5x spread+slip + 0.03R/d)* | 481 | +0.1376R | +66.2R | 1.23 | 90.6% | Not cleared |
+
+- **Track 3 Verdict:** **First strategy to pass the Edge Gate (`>= 95%`)** — and it survives both overnight swap and 1.5x execution friction (`98.6%`, `+40.2R`, PF `1.16` on combined FX+Gold OOS; `XAUUSD` alone holds `99.0%` / `+38.1R` / PF `1.58`). **Status: Cleared for Forward Demo / Paper Test (`DEMO_ONLY`).**
 
 ---
 
